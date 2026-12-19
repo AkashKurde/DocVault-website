@@ -66,6 +66,7 @@
     }
 
     .nav-inner {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -77,6 +78,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
       text-decoration: none;
       color: var(--text);
       font-weight: 700;
@@ -101,10 +103,71 @@
     .nav-links a {
       color: var(--muted);
       text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease;
     }
 
     .nav-links a:hover {
       color: var(--accent);
+    }
+
+    .nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .nav-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 12px 20px 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        box-shadow: var(--shadow);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 15px;
+        color: var(--text);
+      }
+
+      .nav-links a:hover,
+      .nav-links a:active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
     }
 
     /* Hero */
@@ -484,7 +547,21 @@
         <img src="./images/app-icon.png" alt="DocVault icon" />
         <span>DocVault</span>
       </a>
-      <div class="nav-links">
+      <button
+        class="nav-toggle"
+        type="button"
+        id="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="nav-links"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+      <div class="nav-links" id="nav-links">
         <a href="#preview">App View</a>
         <a href="#features">Features</a>
         <a href="#privacy-policy">Privacy Policy</a>
@@ -767,6 +844,30 @@
 
   <script>
     (function () {
+      const navToggle = document.getElementById('nav-toggle');
+      const navLinks = document.getElementById('nav-links');
+
+      function setMenuOpen(open) {
+        navLinks.classList.toggle('open', open);
+        navToggle.setAttribute('aria-expanded', String(open));
+      }
+
+      navToggle.addEventListener('click', () => {
+        setMenuOpen(!navLinks.classList.contains('open'));
+      });
+
+      navLinks.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('nav')) setMenuOpen(false);
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 640) setMenuOpen(false);
+      });
+
       const modal = document.getElementById('support-modal');
       const closeBtn = document.getElementById('support-modal-close');
       const copyBtn = document.getElementById('copy-support-email');
@@ -785,7 +886,10 @@
         if (e.target === modal) modal.classList.remove('open');
       });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') modal.classList.remove('open');
+        if (e.key === 'Escape') {
+          modal.classList.remove('open');
+          setMenuOpen(false);
+        }
       });
 
       copyBtn.addEventListener('click', async () => {
